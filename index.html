@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deborah's To-Do List | Synent Task 5</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
+body { background:#f0f2f5; min-height:100vh; display:flex; justify-content:center; padding:30px 15px; }
+.container { background:white; width:100%; max-width:520px; padding:28px; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.1); height:fit-content; }
+h1 { text-align:center; color:#6c5ce7; margin-bottom:5px; }
+p.subtitle { text-align:center; color:#888; font-size:14px; margin-bottom:20px; }
+.input-row { display:flex; gap:10px; margin-bottom:20px; }
+.input-row input { flex:1; padding:12px; border:2px solid #eee; border-radius:10px; outline:none; font-size:15px; }
+.input-row input:focus { border-color:#6c5ce7; }
+.input-row button { background:#6c5ce7; color:white; border:none; padding:12px 20px; border-radius:10px; cursor:pointer; font-weight:600; }
+.filters { display:flex; gap:8px; justify-content:center; margin-bottom:16px; }
+.filters button { padding:7px 14px; border:1px solid #ddd; background:white; border-radius:20px; cursor:pointer; }
+.filters button.active { background:#6c5ce7; color:white; border-color:#6c5ce7; }
+ul { list-style:none; }
+li { display:flex; align-items:center; gap:10px; padding:12px; background:#f8f9ff; border-radius:10px; margin-bottom:10px; }
+li.completed span { text-decoration:line-through; color:#aaa; }
+li span { flex:1; }
+li button { border:none; cursor:pointer; padding:6px 10px; border-radius:6px; }
+.complete-btn { background:#00b894; color:white; }
+.delete-btn { background:#ff7675; color:white; }
+.empty { text-align:center; color:#aaa; padding:20px; }
+.count { text-align:center; margin-top:15px; color:#888; font-size:13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>✅ My To-Do List</h1>
+  <p class="subtitle">Synent Task 5 • Deborah Julius</p>
+  <div class="input-row">
+    <input type="text" id="taskInput" placeholder="What do you need to do?">
+    <button onclick="addTask()">Add</button>
+  </div>
+  <div class="filters">
+    <button class="active" onclick="setFilter('all',this)">All</button>
+    <button onclick="setFilter('active',this)">Active</button>
+    <button onclick="setFilter('completed',this)">Completed</button>
+  </div>
+  <ul id="taskList"></ul>
+  <p class="count" id="count"></p>
+  <p class="count">Tasks are saved — they stay after refresh (localStorage)</p>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem('synent_tasks')) || [];
+let filter = 'all';
+
+function save() { localStorage.setItem('synent_tasks', JSON.stringify(tasks)); }
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+  if (!text) return alert('Please type a task');
+  tasks.push({ text, completed: false, createdAt: new Date().toLocaleString() });
+  input.value = ''; save(); render();
+}
+function toggleTask(i) { tasks[i].completed = !tasks[i].completed; save(); render(); }
+function deleteTask(i) { tasks.splice(i, 1); save(); render(); }
+function setFilter(f, btn) {
+  filter = f;
+  document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active'); render();
+}
+function render() {
+  const list = document.getElementById('taskList');
+  list.innerHTML = '';
+  const filtered = tasks.filter(t => filter === 'all' ? true : filter === 'completed' ? t.completed : !t.completed);
+  if (filtered.length === 0) list.innerHTML = '<p class="empty">No tasks here yet ✨</p>';
+  filtered.forEach(t => {
+    const realIndex = tasks.indexOf(t);
+    const li = document.createElement('li');
+    if (t.completed) li.classList.add('completed');
+    li.innerHTML = `<span>${t.text}</span><small>${t.createdAt}</small>
+      <button class="complete-btn" onclick="toggleTask(${realIndex})">${t.completed ? 'Undo' : 'Done'}</button>
+      <button class="delete-btn" onclick="deleteTask(${realIndex})">Delete</button>`;
+    list.appendChild(li);
+  });
+  const done = tasks.filter(t => t.completed).length;
+  document.getElementById('count').textContent = `${done} of ${tasks.length} completed`;
+}
+document.getElementById('taskInput').addEventListener('keypress', e => { if (e.key === 'Enter') addTask(); });
+render();
+</script>
+</body>
+</html>
